@@ -1,8 +1,10 @@
 module.exports = function setupSocket(io) {
   io.on("connection", (socket) => {
     console.log("🔗 User connected:", socket.id);
+    let currentRoom = null;
 
     socket.on("join-room", (roomId) => {
+      currentRoom = roomId;
       socket.join(roomId);
       console.log("👥 Current sockets in room", roomId, [
         ...(io.sockets.adapter.rooms.get(roomId) || []),
@@ -29,7 +31,15 @@ module.exports = function setupSocket(io) {
     });
 
     socket.on("disconnect", () => {
-      console.log("❌ User disconnected:", socket.id);
+      console.log(`❌ User disconnected: ${socket.id}`);
+      if (currentRoom) {
+        console.log(
+          `📤 Emitting "user-left" for ${socket.id} to ${currentRoom}`
+        );
+        socket.to(currentRoom).emit("user-left", socket.id);
+      } else {
+        console.log(`⚠️ ${socket.id} disconnected before joining a room`);
+      }
     });
   });
 };
