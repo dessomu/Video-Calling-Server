@@ -6,11 +6,23 @@ module.exports = function setupSocket(io) {
     socket.on("join-room", (roomId) => {
       currentRoom = roomId;
       socket.join(roomId);
+      console.log(`🟢 User ${socket.id} joined room ${roomId}`);
+
       console.log("👥 Current sockets in room", roomId, [
         ...(io.sockets.adapter.rooms.get(roomId) || []),
       ]);
 
-      console.log(`🟢 User ${socket.id} joined room ${roomId}`);
+      // get other users already in the room
+      const otherUsers = [
+        ...(io.sockets.adapter.rooms.get(roomId) || []),
+      ].filter((id) => id !== socket.id);
+
+      // tell the new user who’s already there
+      if (otherUsers.length > 0) {
+        socket.emit("existing-users", otherUsers);
+      }
+
+      // tell others that this user joined
       socket.to(roomId).emit("user-joined", socket.id);
     });
 
@@ -37,8 +49,6 @@ module.exports = function setupSocket(io) {
           `📤 Emitting "user-left" for ${socket.id} to ${currentRoom}`
         );
         socket.to(currentRoom).emit("user-left", socket.id);
-      } else {
-        console.log(`⚠️ ${socket.id} disconnected before joining a room`);
       }
     });
   });
