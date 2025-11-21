@@ -3,11 +3,9 @@ const http = require("http");
 const { Server } = require("socket.io");
 const cors = require("cors");
 const dotenv = require("dotenv");
-const connectDB = require("./config/db.js");
 const setupSocket = require("./socket.js");
 
 dotenv.config();
-connectDB();
 
 const app = express();
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
